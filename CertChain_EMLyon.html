@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CertChain — EM Lyon</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-snap-type:y mandatory}
+body{font-family:'DM Sans',sans-serif;color:#1a1a1a;background:#fff}
+
+section{min-height:100vh;scroll-snap-align:start;position:relative;overflow:hidden;display:flex;align-items:center}
+
+/* ── RED BAR TOP (like EM Lyon slides) ── */
+section::after{content:'';position:absolute;top:0;right:0;width:55%;height:4px;background:#CC0000}
+
+/* ── CIRCUIT PATTERN TOP BAR (like the prof's slides) ── */
+section::before{content:'';position:absolute;top:0;left:0;right:0;height:42px;background:#e8e8e8;background-image:url("data:image/svg+xml,%3Csvg width='60' height='42' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 21h15m5 0h10m5 0h25M30 0v10m0 5v7m0 5v15M10 21a5 5 0 1 0 10 0 5 5 0 1 0-10 0M45 10h15M0 35h10' stroke='%23ccc' fill='none' stroke-width='.7'/%3E%3C/svg%3E");opacity:.5}
+
+/* ── NAV ── */
+nav{position:fixed;right:1.2rem;top:50%;transform:translateY(-50%);z-index:99;display:flex;flex-direction:column;gap:8px}
+nav button{width:9px;height:9px;border-radius:50%;border:2px solid #bbb;background:transparent;cursor:pointer;padding:0;transition:.15s}
+nav button.on{background:#CC0000;border-color:#CC0000;transform:scale(1.4)}
+
+/* ── LAYOUTS ── */
+.full{padding:0}
+.full .bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.full .ov{position:absolute;inset:0}
+.full .ct{position:relative;z-index:2;padding:3.5rem;max-width:620px;color:#fff}
+
+.split{display:grid;grid-template-columns:1fr 1fr;padding:0}
+@media(max-width:800px){.split{grid-template-columns:1fr;grid-template-rows:40vh auto}}
+.split .ph{background-size:cover;background-position:center;min-height:100vh;position:relative}
+@media(max-width:800px){.split .ph{min-height:40vh}}
+.split .ph .cr{position:absolute;bottom:.5rem;left:.5rem;font-size:.55rem;color:rgba(255,255,255,.5);background:rgba(0,0,0,.3);padding:.1rem .4rem;border-radius:3px}
+.split .tx{padding:2.5rem 2.8rem;display:flex;flex-direction:column;justify-content:center;background:#fff}
+
+.simple{padding:3rem}.simple .w{max-width:780px;margin:0 auto;width:100%}
+
+/* ── DARK SECTION (like prof's dark table slides) ── */
+.dark-sec{background:#2a2a2a;color:#fff}
+.dark-sec::after{background:#CC0000}
+.dark-sec h2{color:#fff}
+.dark-sec .sub{color:#aaa}
+
+/* ── SESSION LABEL (vertical red bar like prof) ── */
+.sess-label{position:absolute;left:0;top:42px;bottom:0;width:42px;background:#CC0000;display:flex;align-items:center;justify-content:center;z-index:5}
+.sess-label span{color:#fff;font-size:.7rem;font-weight:700;writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.1em}
+
+/* ── TYPO (matching prof: big bold black) ── */
+h2{font-size:2.1rem;font-weight:900;line-height:1.15;color:#1a1a1a;margin-bottom:.6rem}
+h2 span{color:#CC0000}
+.sub{font-size:.9rem;color:#555;line-height:1.6;margin-bottom:1.4rem;max-width:520px}
+.tag{font-size:.72rem;font-weight:700;color:#CC0000;margin-bottom:.4rem;letter-spacing:.04em}
+
+/* ── SCHEMA with ORANGE ARROWS (like prof) ── */
+.schema{display:flex;align-items:center;gap:.25rem;margin:1rem 0;flex-wrap:wrap}
+.st{background:#f0f0f0;border:1.5px solid #ddd;border-radius:6px;padding:.5rem .7rem;text-align:center;font-size:.7rem;color:#333;line-height:1.25;min-width:65px}
+.st b{display:block;font-size:1.1rem;margin-bottom:.05rem}
+.st.accent{background:#fff;border-color:#CC0000;color:#CC0000;font-weight:700}
+.st.green{background:#f0faf0;border-color:#34a853;color:#1a7a32;font-weight:700}
+/* Orange arrow */
+.oarr{color:#e07000;font-size:.9rem;font-weight:900}
+
+/* ── CARDS ── */
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem;margin:1rem 0}
+@media(max-width:600px){.g3{grid-template-columns:1fr}}
+.c{background:#f5f5f5;border-radius:6px;padding:.85rem;border-left:3px solid #ddd}
+.c h3{font-size:.8rem;font-weight:800;color:#1a1a1a;margin-bottom:.12rem}
+.c p{font-size:.75rem;color:#555;line-height:1.45}
+.c.cr{border-left-color:#CC0000}.c.cb{border-left-color:#3366CC}.c.cg{border-left-color:#34a853}.c.co{border-left-color:#e07000}
+
+/* ── CALLOUT BOX ── */
+.box{background:#f9f0f0;border-left:3px solid #CC0000;padding:.6rem .9rem;border-radius:0 6px 6px 0;margin:1rem 0;font-size:.82rem;color:#333;line-height:1.5}
+.box b{color:#990000}
+
+/* ── TRAFFIC LIGHTS ── */
+.feux{display:flex;gap:.6rem;margin:1rem 0;justify-content:center;align-items:center}
+@media(max-width:600px){.feux{flex-direction:column}}
+.feu{flex:1;border-radius:8px;padding:1rem;text-align:center}
+.feu .dot{width:38px;height:38px;border-radius:50%;margin:0 auto .35rem;display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:900;color:#fff}
+.feu h4{font-size:.85rem;font-weight:900}.feu p{font-size:.68rem;color:#666;margin-top:.08rem}
+.feu.v{background:#e8f5e9;border:2px solid #34a853}.feu.v .dot{background:#34a853}.feu.v h4{color:#1a7a32}
+.feu.o{background:#fff3e0;border:2px solid #e07000}.feu.o .dot{background:#e07000}.feu.o h4{color:#b35800}
+.feu.r{background:#fce4ec;border:2px solid #CC0000}.feu.r .dot{background:#CC0000}.feu.r h4{color:#990000}
+
+/* ── VERSUS TABLE (dark bg like prof) ── */
+.vs-table{display:grid;grid-template-columns:1fr 1fr;border-radius:8px;overflow:hidden;margin:1rem 0}
+.vs-col{padding:1rem}
+.vs-col.avant{background:#2a2a2a;color:#fff}
+.vs-col.apres{background:#1a4a1a;color:#fff}
+.vs-col h3{font-size:.85rem;font-weight:900;margin-bottom:.4rem}
+.vs-col p{font-size:.73rem;color:rgba(255,255,255,.75);line-height:1.5;margin-bottom:.15rem}
+
+/* ── ACTORS ── */
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:1rem 0}
+@media(max-width:600px){.acts{grid-template-columns:1fr}}
+.act{display:flex;gap:.5rem;padding:.7rem;background:#f5f5f5;border-radius:6px}
+.act-i{font-size:1.1rem;min-width:28px;text-align:center}
+.act h4{font-size:.75rem;font-weight:800}.act .asub{font-size:.6rem;color:#999}.act p{font-size:.7rem;color:#555;margin-top:.08rem;line-height:1.35}
+
+/* ── LIMITS ── */
+.lim{display:grid;grid-template-columns:1fr 1fr;border-radius:6px;overflow:hidden;margin-bottom:.4rem;border:1px solid #e0e0e0}
+.lq{padding:.5rem .7rem;background:#f5f5f5}.lq h4{font-size:.75rem;font-weight:700;color:#333}
+.la{padding:.5rem .7rem;background:#fff;border-left:3px solid #34a853;display:flex;align-items:center}
+.la p{font-size:.75rem;color:#1a7a32;font-weight:700}
+
+/* ── DARK CONCLUSION CARDS ── */
+.dkc{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem;margin:1.2rem 0}
+@media(max-width:600px){.dkc{grid-template-columns:1fr}}
+.dk{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:.75rem}
+.dk h3{font-size:.75rem;font-weight:700;color:#e07000;margin-bottom:.08rem}
+.dk p{font-size:.7rem;color:#999;line-height:1.4}
+
+/* ── EM LYON LOGO AREA ── */
+.emlyon{position:absolute;bottom:1.2rem;left:1.5rem;z-index:5}
+.emlyon span{display:block;font-weight:900;line-height:1;color:#CC0000;font-size:.75rem}
+.emlyon span:last-child{color:#1a1a1a}
+</style>
+</head>
+<body>
+
+<nav id="nav"></nav>
+
+<!-- ═══════════════════ 1. COUVERTURE ═══════════════════ -->
+<section class="full" id="s0">
+  <div class="bg" style="background-image:url('https://images.alamy.com/comp/BK6TPF/flare-stack-burning-waste-gas-at-grangemouth-oil-refinery-at-dusk-near-BK6TPF.jpg')"></div>
+  <div class="ov" style="background:linear-gradient(to right,rgba(255,255,255,.95) 0%,rgba(255,255,255,.85) 45%,rgba(255,255,255,.2) 100%)"></div>
+  <div class="ct" style="color:#1a1a1a">
+    <h2 style="font-size:3rem">Cert<span>Chain</span></h2>
+    <p style="font-size:1rem;color:#333;margin-bottom:.5rem;font-weight:500">L'audit de conformité industrielle, sur la blockchain.</p>
+    <p style="font-size:.82rem;color:#666;line-height:1.6;margin-bottom:1.5rem">Cas d'étude : plateforme TotalEnergies de Feyzin<br>Raffinage · Pétrochimie · Site SEVESO seuil haut</p>
+    <p style="font-size:.68rem;color:#999">EM Lyon · Futures Décentralisés · Jacques-André Fines Schlumberger · TDMS M Lyon</p>
+    <p style="font-size:.72rem;color:#555;margin-top:.6rem;font-weight:600">Omran.G · Ryan.D · Julia.C · Okba.S · Sofiane.S</p>
+  </div>
+  <div class="emlyon"><span>em</span><span>lyon</span><span>business</span><span>school</span></div>
+</section>
+
+<!-- ═══════════════════ 2. CAS D'ÉTUDE ═══════════════════ -->
+<section class="split" id="s1">
+  <div class="ph" style="background-image:url('https://dxm.content-center.totalenergies.com/api/wedia/dam/transform/xysh7dg731tahyd31mzsjcc69r/accueil-plateforme-photo-aerienne-jpg.webp?t=resize&width=960')">
+    <div class="cr">Plateforme TotalEnergies Feyzin — Vue aérienne</div>
+  </div>
+  <div class="tx">
+    <div class="tag">01 · CAS D'ÉTUDE</div>
+    <h2>Feyzin : SEVESO <span>seuil haut</span></h2>
+    <p class="sub" style="margin-bottom:.8rem">Raffinerie + pétrochimie au sud de Lyon, en activité depuis 1964. Certifiée ISO 9001, 14001, 50001.</p>
+
+    <!-- Key figures -->
+    <div style="display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap">
+      <div style="background:#2a2a2a;color:#fff;padding:.5rem .7rem;border-radius:6px;flex:1;min-width:130px;text-align:center">
+        <div style="font-size:1.4rem;font-weight:900;color:#e07000">600</div>
+        <div style="font-size:.62rem;color:#aaa">salariés sur le site</div>
+      </div>
+      <div style="background:#2a2a2a;color:#fff;padding:.5rem .7rem;border-radius:6px;flex:1;min-width:130px;text-align:center">
+        <div style="font-size:1.4rem;font-weight:900;color:#e07000">~5 Mt</div>
+        <div style="font-size:.62rem;color:#aaa">de pétrole brut traité / an</div>
+      </div>
+      <div style="background:#2a2a2a;color:#fff;padding:.5rem .7rem;border-radius:6px;flex:1;min-width:130px;text-align:center">
+        <div style="font-size:1.4rem;font-weight:900;color:#CC0000">#1</div>
+        <div style="font-size:.62rem;color:#aaa">pollueur industriel régional (2024)</div>
+      </div>
+    </div>
+
+    <p class="sub" style="margin-bottom:.6rem">La torchère est visible depuis Lyon à chaque incident. Les riverains et les régulateurs veulent de la transparence.</p>
+    <div class="box">Feyzin est notre cas d'étude. CertChain s'applique à <b>tout site industriel audité</b> : pharma, chimie, pétrochimie.</div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 3. LE PROBLÈME ═══════════════════ -->
+<section class="split" id="s2" style="direction:rtl">
+  <div class="ph" style="background-image:url('https://dxm.content-center.totalenergies.com/api/wedia/dam/transform/xysh7dg731tahc4hgqc7uhcwha/environnement-developpement-durable-photo-lointaine-plaquette-jpg.webp?t=resize&width=960')">
+    <div class="cr">Vue extérieure des installations</div>
+  </div>
+  <div class="tx" style="direction:ltr">
+    <div class="tag">02 · LE PROBLÈME</div>
+    <h2>Conforme <span>1 jour</span>, inconnu les <span>364 autres</span></h2>
+    <p class="sub">Un auditeur passe 1 fois par an. Il vérifie un jour, rédige un PDF. Pendant 364 jours, personne ne vérifie. Un site peut dériver — et tricher.</p>
+    <div style="background:#2a2a2a;color:#fff;padding:.8rem 1rem;border-radius:6px;margin-bottom:1rem;border-left:4px solid #CC0000">
+      <div style="font-size:.6rem;font-weight:700;color:#CC0000;letter-spacing:.08em;margin-bottom:.3rem">PROBLÉMATIQUE</div>
+      <div style="font-size:.82rem;font-weight:500;line-height:1.5;color:#eee">Comment garantir, prouver et partager la conformité réglementaire industrielle <span style="color:#fff;font-weight:800">en temps réel</span>, sans intermédiaire de confiance, grâce à la blockchain et aux données IoT terrain ?</div>
+    </div>
+    <div class="vs-table">
+      <div class="vs-col avant">
+        <h3>❌ Aujourd'hui</h3>
+        <p>Audit 1 jour / an</p>
+        <p>Résultat = un PDF</p>
+        <p>Aucun suivi entre deux audits</p>
+        <p>Possible de tricher 364 jours</p>
+        <p style="margin-top:.4rem;font-weight:700;color:#CC0000">200k€ / site / an</p>
+      </div>
+      <div class="vs-col apres">
+        <h3>✓ Avec CertChain</h3>
+        <p>Suivi 24h/24, 365 jours</p>
+        <p>Résultat = preuve blockchain</p>
+        <p>Le client voit en temps réel</p>
+        <p>Impossible de tricher</p>
+        <p style="margin-top:.4rem;font-weight:700;color:#34a853">Smart contract fait foi</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 4. LE TRIANGLE ═══════════════════ -->
+<section class="simple" id="s3">
+  <div class="w">
+    <div class="tag">03 · LE SYSTÈME</div>
+    <h2>Le smart contract <span>attribue la norme</span></h2>
+    <p class="sub">Comme l'identité décentralisée vue en cours : un émetteur, un détenteur, un vérificateur — et la blockchain au centre.</p>
+
+    <div style="max-width:520px;margin:0 auto">
+      <svg viewBox="0 0 520 400" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%">
+        <!-- Lines with orange color like prof's arrows -->
+        <line x1="260" y1="52" x2="70" y2="310" stroke="#e07000" stroke-width="2" stroke-dasharray="6,3"/>
+        <line x1="260" y1="52" x2="450" y2="310" stroke="#e07000" stroke-width="2" stroke-dasharray="6,3"/>
+        <line x1="70" y1="310" x2="450" y2="310" stroke="#e07000" stroke-width="2" stroke-dasharray="6,3"/>
+        <!-- Data arrow -->
+        <line x1="120" y1="275" x2="230" y2="82" stroke="#34a853" stroke-width="1.5" stroke-dasharray="4,2"/>
+        <text x="140" y="235" font-family="DM Sans" font-size="8" fill="#34a853" font-weight="700" transform="rotate(-55,140,235)">données capteurs</text>
+
+        <!-- Center blockchain -->
+        <rect x="185" y="185" width="150" height="44" rx="6" fill="#2a2a2a"/>
+        <text x="260" y="205" font-family="DM Sans" font-size="10" font-weight="800" fill="#fff" text-anchor="middle">🔗 BLOCKCHAIN</text>
+        <text x="260" y="220" font-family="DM Sans" font-size="7.5" fill="#999" text-anchor="middle">Registre partagé · Immuable</text>
+
+        <!-- Edge labels -->
+        <text x="142" y="172" font-family="DM Sans" font-size="8" font-weight="700" fill="#e07000" transform="rotate(-55,142,172)">émet la norme</text>
+        <text x="378" y="168" font-family="DM Sans" font-size="8" font-weight="700" fill="#e07000" transform="rotate(55,378,168)">vérifie</text>
+        <text x="225" y="340" font-family="DM Sans" font-size="8" font-weight="700" fill="#888">présente son badge</text>
+
+        <!-- Top: Smart Contract -->
+        <circle cx="260" cy="38" r="28" fill="#fff" stroke="#CC0000" stroke-width="2.5"/>
+        <text x="260" y="43" font-family="DM Sans" font-size="18" text-anchor="middle">⚙️</text>
+        <text x="260" y="85" font-family="DM Sans" font-size="11" font-weight="900" fill="#1a1a1a" text-anchor="middle">Smart Contract</text>
+        <text x="260" y="99" font-family="DM Sans" font-size="7.5" fill="#888" text-anchor="middle">Compare données vs seuils</text>
+        <text x="260" y="111" font-family="DM Sans" font-size="7.5" fill="#CC0000" font-weight="700" text-anchor="middle">Attribue la norme automatiquement</text>
+
+        <!-- Bottom-left: Entreprise -->
+        <circle cx="70" cy="298" r="28" fill="#f0faf0" stroke="#34a853" stroke-width="2.5"/>
+        <text x="70" y="303" font-family="DM Sans" font-size="18" text-anchor="middle">🏭</text>
+        <text x="70" y="352" font-family="DM Sans" font-size="11" font-weight="900" fill="#1a1a1a" text-anchor="middle">Entreprise</text>
+        <text x="70" y="366" font-family="DM Sans" font-size="7.5" fill="#888" text-anchor="middle">Capteurs IoT du site</text>
+        <text x="70" y="378" font-family="DM Sans" font-size="7.5" fill="#1a7a32" font-weight="700" text-anchor="middle">Détient le badge conformité</text>
+
+        <!-- Bottom-right: Client -->
+        <circle cx="450" cy="298" r="28" fill="#e8f0ff" stroke="#3366CC" stroke-width="2.5"/>
+        <text x="450" y="303" font-family="DM Sans" font-size="18" text-anchor="middle">📊</text>
+        <text x="450" y="352" font-family="DM Sans" font-size="11" font-weight="900" fill="#1a1a1a" text-anchor="middle">Client / Régulateur</text>
+        <text x="450" y="366" font-family="DM Sans" font-size="7.5" fill="#888" text-anchor="middle">Demande la preuve</text>
+        <text x="450" y="378" font-family="DM Sans" font-size="7.5" fill="#3366CC" font-weight="700" text-anchor="middle">Vérifie sur la blockchain</text>
+      </svg>
+    </div>
+    <div class="box">Les capteurs remontent les données. Le smart contract compare aux seuils de la norme (GMP, REACH, ISO). <b>S'il est conforme, il attribue la norme. Sinon, il la retire.</b></div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 4bis. MÉTHODOLOGIE — 2 APPROCHES ═══════════════════ -->
+<section class="simple" id="s3b" style="background:#fafafa">
+  <div class="w">
+    <div class="tag">04 · MÉTHODOLOGIE</div>
+    <h2>Deux approches possibles pour <span>attribuer la norme</span></h2>
+    <p class="sub">Le smart contract peut fonctionner de deux manières. Chacune répond à un besoin différent.</p>
+
+    <!-- Two approaches side by side -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;border-radius:8px;overflow:hidden;margin:1rem 0">
+
+      <!-- APPROCHE A : TEMPS RÉEL -->
+      <div style="background:#2a2a2a;color:#fff;padding:1.2rem">
+        <div style="font-size:.6rem;font-weight:700;color:#e07000;letter-spacing:.08em;margin-bottom:.3rem">APPROCHE A</div>
+        <h3 style="font-size:1rem;font-weight:900;color:#fff;margin-bottom:.5rem">⚡ Temps réel</h3>
+        <p style="font-size:.75rem;color:#ccc;line-height:1.5;margin-bottom:.3rem">Le smart contract attribue ou retire la norme <b style="color:#fff">en continu</b>, dès que les données dépassent les seuils.</p>
+        <div style="margin:.6rem 0;padding:.5rem;background:rgba(255,255,255,.08);border-radius:4px">
+          <p style="font-size:.68rem;color:#aaa;margin-bottom:.15rem">✓ Conforme → norme active</p>
+          <p style="font-size:.68rem;color:#e07000;margin-bottom:.15rem">⚠ Déviation > 15 min → alerte orange</p>
+          <p style="font-size:.68rem;color:#CC0000">✕ Déviation > 4h → norme suspendue</p>
+        </div>
+        <p style="font-size:.68rem;color:#888;line-height:1.4">Le client voit l'état de conformité à chaque instant. Pas d'attente.</p>
+      </div>
+
+      <!-- APPROCHE B : ANNUELLE -->
+      <div style="background:#1a3a1a;color:#fff;padding:1.2rem">
+        <div style="font-size:.6rem;font-weight:700;color:#34a853;letter-spacing:.08em;margin-bottom:.3rem">APPROCHE B</div>
+        <h3 style="font-size:1rem;font-weight:900;color:#fff;margin-bottom:.5rem">📊 Capitalisation annuelle</h3>
+        <p style="font-size:.75rem;color:#ccc;line-height:1.5;margin-bottom:.3rem">La blockchain <b style="color:#fff">capitalise</b> toutes les données de l'année. Le smart contract génère un rapport en fin de période et attribue la norme sur la base du bilan complet.</p>
+        <div style="margin:.6rem 0;padding:.5rem;background:rgba(255,255,255,.08);border-radius:4px">
+          <p style="font-size:.68rem;color:#aaa;margin-bottom:.15rem">📈 365 jours de données cumulées</p>
+          <p style="font-size:.68rem;color:#aaa;margin-bottom:.15rem">📋 Rapport auto-généré par le smart contract</p>
+          <p style="font-size:.68rem;color:#34a853">🏅 Norme attribuée si critères respectés sur la période</p>
+        </div>
+        <p style="font-size:.68rem;color:#888;line-height:1.4">Remplace le rapport PDF de l'auditeur par un rapport on-chain vérifiable.</p>
+      </div>
+    </div>
+
+    <!-- CRITIQUE : Point de vue client vs entreprise -->
+    <div style="margin-top:1rem">
+      <div style="font-size:.65rem;font-weight:700;color:#CC0000;letter-spacing:.08em;margin-bottom:.4rem">ANALYSE CRITIQUE — QUEL MODÈLE CHOISIR ?</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem">
+        <div style="background:#fff;border:1.5px solid #e07000;border-radius:6px;padding:.8rem">
+          <h4 style="font-size:.78rem;font-weight:800;color:#e07000;margin-bottom:.3rem">📊 Point de vue CLIENT</h4>
+          <p style="font-size:.72rem;color:#555;line-height:1.45">Le client veut du <b>temps réel</b>. Il veut savoir maintenant si son fournisseur est conforme, pas dans 12 mois. L'approche A lui donne une visibilité instantanée sur le risque. C'est ce qui lui permet de prendre des décisions d'achat en confiance.</p>
+        </div>
+        <div style="background:#fff;border:1.5px solid #34a853;border-radius:6px;padding:.8rem">
+          <h4 style="font-size:.78rem;font-weight:800;color:#1a7a32;margin-bottom:.3rem">🏭 Point de vue ENTREPRISE</h4>
+          <p style="font-size:.72rem;color:#555;line-height:1.45">L'entreprise préfère l'approche <b>annuelle</b>. Un pic ponctuel ne devrait pas lui faire perdre sa norme. La capitalisation sur 12 mois lisse les variations et récompense la conformité globale. C'est plus juste pour le site.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="box" style="margin-top:.8rem"><b>Notre position :</b> les deux approches sont complémentaires. Le temps réel sert les clients et la transparence. La capitalisation annuelle sert les entreprises et la certification formelle. CertChain peut proposer les deux simultanément.</div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 5. EN PRATIQUE ═══════════════════ -->
+<section class="split" id="s4">
+  <div class="ph" style="background-image:url('https://dxm.content-center.totalenergies.com/api/wedia/dam/transform/xysh7dg731ta7enb1b59u733dc/la-plateforme-de-feyzin-en-un-clin-d-oeil-arbres-cuves-jpg.webp?t=resize&width=960')">
+    <div class="cr">Cuves et installations — Feyzin</div>
+  </div>
+  <div class="tx">
+    <div class="tag">05 · EN PRATIQUE</div>
+    <h2>Du capteur à <span>la norme</span></h2>
+    <div class="schema">
+      <div class="st accent"><b>🌡️</b>Capteur signé</div>
+      <div class="oarr">→</div>
+      <div class="st"><b>🔗</b>Oracle vérifie</div>
+      <div class="oarr">→</div>
+      <div class="st accent"><b>⚙️</b>Smart contract</div>
+      <div class="oarr">→</div>
+      <div class="st green"><b>🏅</b>Norme attribuée</div>
+    </div>
+    <div style="background:#2a2a2a;color:#fff;padding:.6rem .8rem;border-radius:6px;margin:.8rem 0;font-size:.75rem;line-height:1.5">
+      <b style="color:#e07000">Chaque donnée est consignée sur la blockchain.</b> Une fois enregistrée, elle ne peut plus être modifiée, supprimée ou falsifiée. C'est la preuve, pas une déclaration.
+    </div>
+    <div class="g3" style="margin-top:.6rem">
+      <div class="c cg"><h3>🔐 Signé à la source</h3><p>Le capteur prouve son identité, sa position et l'heure exacte.</p></div>
+      <div class="c co"><h3>🔍 Vérifié par les voisins</h3><p>Un capteur incohérent est repéré automatiquement.</p></div>
+      <div class="c cb"><h3>👤 Calibré par l'humain</h3><p>Les auditeurs vérifient l'installation sur place.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 6. DÉCISION ═══════════════════ -->
+<section class="simple" id="s5" style="background:#fafafa">
+  <div class="w">
+    <div class="tag">06 · LA DÉCISION</div>
+    <h2>Comment le smart contract <span>attribue la norme</span></h2>
+
+    <!-- Approche A : temps réel -->
+    <div style="margin-bottom:.8rem">
+      <div style="font-size:.65rem;font-weight:700;color:#e07000;letter-spacing:.06em;margin-bottom:.3rem">⚡ EN TEMPS RÉEL — pour le client</div>
+      <div class="feux">
+        <div class="feu v"><div class="dot">✓</div><h4>Conforme</h4><p>Norme active</p></div>
+        <div style="color:#ccc;font-size:1.2rem;padding:0 .1rem">→</div>
+        <div class="feu o"><div class="dot">!</div><h4>Alerte</h4><p>> 15 min hors seuil</p></div>
+        <div style="color:#ccc;font-size:1.2rem;padding:0 .1rem">→</div>
+        <div class="feu r"><div class="dot">✕</div><h4>Suspendu</h4><p>> 4h → norme retirée</p></div>
+      </div>
+    </div>
+
+    <!-- Approche B : annuelle -->
+    <div style="background:#2a2a2a;color:#fff;padding:.8rem 1rem;border-radius:6px;margin-bottom:.8rem">
+      <div style="font-size:.65rem;font-weight:700;color:#34a853;letter-spacing:.06em;margin-bottom:.3rem">📊 EN FIN D'ANNÉE — pour la certification</div>
+      <div style="display:flex;align-items:center;gap:.8rem;flex-wrap:wrap">
+        <div style="font-size:.75rem;color:#ccc;line-height:1.5;flex:1">La blockchain cumule 12 mois de données. Le smart contract génère un rapport automatique et attribue la norme si les critères sont respectés sur la période.</div>
+        <div style="display:flex;gap:.4rem">
+          <div style="background:rgba(255,255,255,.08);border-radius:4px;padding:.4rem .6rem;text-align:center"><div style="font-size:1rem">📈</div><div style="font-size:.6rem;color:#888">365 jours</div></div>
+          <div style="font-size:.8rem;color:#555;display:flex;align-items:center">→</div>
+          <div style="background:rgba(255,255,255,.08);border-radius:4px;padding:.4rem .6rem;text-align:center"><div style="font-size:1rem">📋</div><div style="font-size:.6rem;color:#888">Rapport auto</div></div>
+          <div style="font-size:.8rem;color:#555;display:flex;align-items:center">→</div>
+          <div style="background:rgba(52,168,83,.15);border-radius:4px;padding:.4rem .6rem;text-align:center"><div style="font-size:1rem">🏅</div><div style="font-size:.6rem;color:#34a853">Norme</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="box"><b>Les deux sont complémentaires.</b> Le temps réel sert le client qui veut savoir maintenant. L'annuel sert l'entreprise qui veut une certification juste, lissée sur 12 mois.</div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 7. RÉSEAU ═══════════════════ -->
+<section class="split" id="s6">
+  <div class="ph" style="background-image:url('https://dxm.content-center.totalenergies.com/api/wedia/dam/transform/xysh7dg731tah65h59g6pbe8ew/le-grand-arret-2020-la-plateforme-avance-jpg.webp?t=resize&width=960')">
+    <div class="cr">Grand Arrêt Raffinage — Feyzin 2020</div>
+  </div>
+  <div class="tx">
+    <div class="tag">07 · LE RÉSEAU</div>
+    <h2>Comment <span>ça tourne</span></h2>
+
+    <!-- Tokens vulgarisés -->
+    <div style="margin-bottom:.7rem">
+      <div style="font-size:.62rem;font-weight:700;color:#888;letter-spacing:.06em;margin-bottom:.3rem">LES 3 JETONS DU RÉSEAU</div>
+      <div class="c cr" style="margin-bottom:.3rem">
+        <h3>🪙 CERT — c'est l'argent du réseau</h3>
+        <p>Quand un site veut se faire certifier, il paie en CERT. Et à chaque certification réussie, des CERT sont détruits. Donc plus il y a de certifications, plus le jeton a de la valeur.</p>
+      </div>
+      <div class="c cb" style="margin-bottom:.3rem">
+        <h3>🏅 Badge NFT — c'est la carte d'identité du site</h3>
+        <p>Chaque site a un badge unique, accroché au bâtiment (pas à l'entreprise). Si le site est vendu, le badge reste. Il porte la norme obtenue et sa date de validité.</p>
+      </div>
+      <div class="c co">
+        <h3>🗳️ GOV — c'est le bulletin de vote</h3>
+        <p>Il permet aux membres du réseau de voter sur les règles : qui peut devenir auditeur, quels seuils entre partenaires, comment le système évolue.</p>
+      </div>
+    </div>
+
+    <!-- Acteurs simplifiés -->
+    <div style="font-size:.62rem;font-weight:700;color:#888;letter-spacing:.06em;margin-bottom:.3rem">QUI PARTICIPE</div>
+    <div class="acts" style="margin:0;gap:.3rem">
+      <div class="act"><div class="act-i">🛡️</div><div><h4>Auditeurs</h4><p>Vérifient les capteurs sur place</p></div></div>
+      <div class="act"><div class="act-i">🏭</div><div><h4>Industriels</h4><p>Équipent leurs sites, votent</p></div></div>
+      <div class="act"><div class="act-i">📊</div><div><h4>Clients</h4><p>Voient la conformité en direct</p></div></div>
+      <div class="act"><div class="act-i">⚖️</div><div><h4>Régulateurs</h4><p>Accèdent à tout l'historique</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 8. LIMITES ═══════════════════ -->
+<section class="simple" id="s7">
+  <div class="w">
+    <div class="tag">08 · LIMITES</div>
+    <h2>Ce qu'on <span>sait</span></h2>
+    <div class="lim"><div class="lq"><h4>Capteur défaillant ?</h4></div><div class="la"><p>→ 3 verrous : puce + voisins + auditeur</p></div></div>
+    <div class="lim"><div class="lq"><h4>Coût au démarrage ?</h4></div><div class="la"><p>→ On commence petit : 5 acteurs pilotes</p></div></div>
+    <div class="lim"><div class="lq"><h4>Confidentialité des données ?</h4></div><div class="la"><p>→ Seuls les hash sont sur la chaîne, pas les données brutes</p></div></div>
+    <div class="lim"><div class="lq"><h4>Résistance des gros acteurs ?</h4></div><div class="la"><p>→ On les intègre au réseau, pas contre eux</p></div></div>
+    <div class="box" style="margin-top:.8rem"><b>Pourquoi la blockchain et pas une base de données ?</b> Une BDD appartient à quelqu'un. La blockchain n'appartient à personne — tout le monde peut s'y fier.</div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 9. CONCLUSION ═══════════════════ -->
+<section class="full" id="s8">
+  <div class="bg" style="background-image:url('https://dxm.content-center.totalenergies.com/api/wedia/dam/transform/xysh7dg731tahyd31mzsjcc69r/accueil-plateforme-photo-aerienne-jpg.webp?t=resize&width=1400')"></div>
+  <div class="ov" style="background:linear-gradient(to top,rgba(30,30,30,.93) 0%,rgba(30,30,30,.5) 50%,rgba(30,30,30,.2) 100%)"></div>
+  <div class="ct" style="max-width:680px;padding-bottom:3rem">
+    <div class="tag" style="color:#e07000">CONCLUSION</div>
+    <h2 style="font-size:1.9rem;color:#fff;margin-bottom:1rem">Aujourd'hui, conforme <span>1 jour par an</span>.<br>Avec CertChain, le smart contract fait foi <span>365 jours</span>.</h2>
+    <p style="font-size:.82rem;color:rgba(255,255,255,.6);margin-bottom:1.2rem">Il attribue la norme selon les données réelles. Plus de zone de flou, plus de triche entre deux audits.</p>
+    <div class="dkc">
+      <div class="dk"><h3>Passeport Produit EU 2026</h3><p>Obligatoire pour la chimie. On est prêts un an avant.</p></div>
+      <div class="dk"><h3>Consortium pilote</h3><p>1 grand pharma + 4 fournisseurs. On prouve, puis on ouvre.</p></div>
+      <div class="dk"><h3>Feyzin comme preuve</h3><p>Si ça marche sur un SEVESO seuil haut, ça marche partout.</p></div>
+    </div>
+    <div style="text-align:center;margin-top:1.8rem;color:rgba(255,255,255,.4);font-size:.82rem">Merci · Questions ?</div>
+  </div>
+  <div class="emlyon" style="bottom:1rem;left:1.2rem"><span style="color:#CC0000">em</span><span style="color:#CC0000">lyon</span><span style="color:rgba(255,255,255,.4)">business</span><span style="color:rgba(255,255,255,.4)">school</span></div>
+</section>
+
+<script>
+const ss=document.querySelectorAll('section'),nav=document.getElementById('nav');
+ss.forEach((_,i)=>{const b=document.createElement('button');b.onclick=()=>ss[i].scrollIntoView({behavior:'smooth'});nav.appendChild(b)});
+const dd=nav.querySelectorAll('button');
+ss.forEach(s=>new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){const i=[...ss].indexOf(x.target);dd.forEach((d,j)=>d.classList.toggle('on',j===i))}}),{threshold:.3}).observe(s));
+document.addEventListener('keydown',e=>{const a=[...dd].findIndex(d=>d.classList.contains('on'));if((e.key==='ArrowDown'||e.key==='ArrowRight')&&a<ss.length-1){e.preventDefault();ss[a+1].scrollIntoView({behavior:'smooth'})}if((e.key==='ArrowUp'||e.key==='ArrowLeft')&&a>0){e.preventDefault();ss[a-1].scrollIntoView({behavior:'smooth'})}});
+</script>
+</body>
+</html>
